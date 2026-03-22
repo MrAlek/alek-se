@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+type PostsByYearMonth = Map<number, Map<string, typeof posts>>;
+const grouped: PostsByYearMonth = new Map();
+
+for (const post of posts) {
+	const year = post.data.pubDate.getFullYear();
+	const month = months[post.data.pubDate.getMonth()];
+	if (!grouped.has(year)) grouped.set(year, new Map());
+	const yearMap = grouped.get(year)!;
+	if (!yearMap.has(month)) yearMap.set(month, []);
+	yearMap.get(month)!.push(post);
+}
+
+const years = [...grouped.keys()].sort((a, b) => b - a);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Posts — ${SITE_TITLE}`} description="All blog posts" />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>All Posts</h1>
+			{years.map((year) => {
+				const yearMap = grouped.get(year)!;
+				const yearPostCount = [...yearMap.values()].reduce((sum, p) => sum + p.length, 0);
+				const monthEntries = [...yearMap.entries()];
+				return (
+					<section class="year-section">
+						<h2 class="year-heading">
+							{year} <span class="count">{yearPostCount}</span>
+						</h2>
+						{monthEntries.map(([month, monthPosts]) => (
+							<div class="month-section">
+								<h3 class="month-heading">
+									{month} <span class="count">{monthPosts.length}</span>
+								</h3>
+								<ul>
+									{monthPosts.map((post) => (
+										<li>
+											<a href={`/posts/${post.id}/`}>
+												<div class="post-info">
+													<span class="post-title">{post.data.title}</span>
+													<p class="post-desc">{post.data.description}</p>
+												</div>
+												<span class="post-date"><FormattedDate date={post.data.pubDate} /></span>
+											</a>
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</section>
+				);
+			})}
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	h1 {
+		margin-bottom: 2rem;
+	}
+	.year-section {
+		margin-bottom: 2.5rem;
+	}
+	.year-heading {
+		font-size: 1.375rem;
+		margin-bottom: 0.5rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 2px solid var(--border);
+	}
+	.count {
+		color: var(--text-tertiary);
+		font-size: 0.8em;
+		font-weight: 400;
+	}
+	.month-heading {
+		font-size: 1rem;
+		font-weight: 500;
+		margin: 1.25rem 0 0.4rem;
+		color: var(--text-secondary);
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	li a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+		padding: 0.55rem 0;
+		text-decoration: none;
+		border-bottom: 1px solid var(--border);
+		transition: background-color 0.1s ease;
+	}
+	li a:hover {
+		background: var(--bg-secondary);
+	}
+	li a:hover .post-title {
+		color: var(--accent);
+	}
+	.post-info {
+		flex: 1;
+		min-width: 0;
+	}
+	.post-title {
+		color: var(--text);
+		font-weight: 500;
+		transition: color 0.15s ease;
+	}
+	.post-desc {
+		color: var(--text-tertiary);
+		font-size: 0.85rem;
+		margin: 0.15rem 0 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.post-date {
+		color: var(--text-tertiary);
+		font-size: 0.85rem;
+		white-space: nowrap;
+	}
+	@media (max-width: 680px) {
+		li a {
+			flex-direction: column;
+			gap: 0.15rem;
+		}
+		.post-desc {
+			white-space: normal;
+		}
+	}
+</style>

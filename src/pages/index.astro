@@ -1,0 +1,169 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+// Calculate reading time for each post
+const postsWithReadTime = await Promise.all(
+	posts.map(async (post) => {
+		const { remarkPluginFrontmatter } = await render(post);
+		const body = post.body || '';
+		const words = body.split(/\s+/).length;
+		const readTime = Math.max(1, Math.round(words / 200));
+		return { ...post, readTime };
+	})
+);
+
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebSite',
+			name: SITE_TITLE,
+			url: 'https://alek.se',
+			description: SITE_DESCRIPTION,
+		},
+		{
+			'@type': 'Person',
+			name: 'Alek Åström',
+			url: 'https://alek.se',
+			jobTitle: 'Startup Founder',
+			sameAs: [
+				'https://github.com/MrAlek',
+				'https://x.com/misteralek',
+				'https://www.linkedin.com/in/misteralek/',
+				'https://open.spotify.com/user/mandrill',
+			],
+		},
+	],
+};
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={SITE_TITLE}
+			description={SITE_DESCRIPTION}
+			keywords="Alek Åström, startup founder, mobile developer, iOS, Done Installations"
+			jsonLd={jsonLd}
+		/>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="hero">
+				<img src="/alek.webp" alt="Alek Åström" class="avatar" width="140" height="140" />
+				<div class="hero-info">
+					<h1>Alek Åström</h1>
+					<p class="bio">
+						Mobile dev turned startup founder. Building <a href="https://doneinstallations.com">Done</a>. Father. Into metal guitar, adventure motorcycles & aviation.
+					</p>
+					<SocialLinks />
+				</div>
+			</section>
+
+			<hr />
+
+			<section class="posts">
+				{postsWithReadTime.map((post) => (
+					<div class="post-card">
+						<h3 class="post-title"><a href={`/posts/${post.id}/`}>{post.data.title}</a></h3>
+						<p class="post-meta">
+							<FormattedDate date={post.data.pubDate} />
+							<span class="separator">&bull;</span>
+							{post.readTime} min read
+						</p>
+						<p class="post-desc">{post.data.description}</p>
+					</div>
+				))}
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.hero {
+		display: flex;
+		align-items: center;
+		gap: 1.75rem;
+		padding: 1.5rem 0 0.5rem;
+	}
+	.avatar {
+		border-radius: 50%;
+		width: 120px;
+		height: 120px;
+		object-fit: cover;
+		border: 3px solid var(--border);
+		flex-shrink: 0;
+	}
+	.hero-info {
+		min-width: 0;
+	}
+	.hero h1 {
+		margin: 0 0 0.3rem;
+		font-size: 1.75rem;
+	}
+	.bio {
+		color: var(--text-secondary);
+		font-size: 1rem;
+		margin: 0 0 0.75rem;
+		line-height: 1.6;
+	}
+	.bio a {
+		color: var(--accent);
+	}
+	@media (max-width: 480px) {
+		.hero {
+			flex-direction: column;
+			text-align: center;
+		}
+	}
+	.posts {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+	.post-card {
+		padding: 1.25rem;
+		border-radius: 10px;
+		border: 1px solid var(--border);
+	}
+	.post-title {
+		font-size: 1.125rem;
+		font-weight: 600;
+		margin: 0;
+		line-height: 1.35;
+	}
+	.post-title a {
+		color: var(--text);
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+	.post-title a:hover {
+		color: var(--accent);
+	}
+	.post-meta {
+		margin: 0.35rem 0 0;
+		font-size: 0.85rem;
+		color: var(--text-tertiary);
+	}
+	.separator {
+		margin: 0 0.35rem;
+	}
+	.post-desc {
+		margin: 0.6rem 0 0;
+		color: var(--text-secondary);
+		font-size: 0.95rem;
+		line-height: 1.55;
+	}
+</style>

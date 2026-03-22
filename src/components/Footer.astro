@@ -1,0 +1,39 @@
+---
+import SocialLinks from './SocialLinks.astro';
+const today = new Date();
+---
+
+<footer>
+	<SocialLinks />
+	<p>
+		&copy; {today.getFullYear()} Alek Åström &middot;
+		Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>
+	</p>
+</footer>
+<style>
+	footer {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+		padding: 3rem 1rem;
+		text-align: center;
+		border-top: 1px solid var(--border);
+	}
+	footer :global(.social-links) {
+		justify-content: center;
+	}
+	footer p {
+		margin: 0;
+		color: var(--text-tertiary);
+		font-size: 0.85rem;
+	}
+	footer a {
+		color: var(--text-tertiary);
+		text-decoration: underline;
+		transition: color 0.15s ease;
+	}
+	footer a:hover {
+		color: var(--text);
+	}
+</style>
