@@ -1,4 +1,4 @@
-# Astro Starter Kit: Blog
+# Alek.se personal site
 
 ```sh
 npm create astro@latest -- --template blog
