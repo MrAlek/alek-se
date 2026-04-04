@@ -6,7 +6,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "pages:deploy": "wrangler pages deploy dist",
+    "pages:dev": "wrangler pages dev dist --compatibility-date=2025-04-01"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.13",
@@ -16,5 +21,8 @@
     "sharp": "^0.34.3",
     "turndown": "^7.2.2",
     "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.80.0"
   }
 }
