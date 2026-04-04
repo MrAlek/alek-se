@@ -1,6 +1,0 @@
-# Cloudflare Pages — https://developers.cloudflare.com/pages/functions/wrangler-configuration/
-# After creating the project in the dashboard (or via `wrangler pages project create`),
-# keep this name in sync with your Pages project name.
-name = "alek-se"
-pages_build_output_dir = "dist"
-compatibility_date = "2025-04-01"
